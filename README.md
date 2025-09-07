@@ -7,6 +7,8 @@
 
 A comprehensive n8n community node that integrates with the Nimba SMS API, enabling you to send SMS messages, manage contacts, create campaigns, and handle billing operations directly from your n8n workflows.
 
+<p align="center"><img src="examples/automation_example.png" alt="Nimba SMS in n8n"></p>
+
 ## 🚀 Features
 
 - ✅ **SMS Operations**: Send individual SMS and retrieve message history
