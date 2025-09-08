@@ -33,26 +33,11 @@ export const smsOperations: INodeProperties[] = [
 			{
 				name: 'Get',
 				value: 'get',
-				description: 'Get a specific SMS',
-				action: 'Get an SMS',
+				description: 'Get a specific message',
+				action: 'Get a Message',
 			},
 		],
 		default: 'send',
-	},
-
-	{
-		displayName: 'SMS ID',
-		name: 'smsId',
-		type: 'string',
-		displayOptions: {
-			show: {
-				resource: ['message'],
-				operation: ['get'],
-			},
-		},
-		default: '',
-		required: true,
-		description: 'The ID of the SMS to retrieve',
 	},
 ];
 
@@ -324,8 +309,11 @@ export const smsFields: INodeProperties[] = [
 		],
 	},
 
+	/* -------------------------------------------------------------------------- */
+	/*                                 sms:get                                   */
+	/* -------------------------------------------------------------------------- */
 	{
-		displayName: 'SMS ID',
+		displayName: 'Message ID',
 		name: 'smsId',
 		type: 'string',
 		displayOptions: {
@@ -336,6 +324,6 @@ export const smsFields: INodeProperties[] = [
 		},
 		default: '',
 		required: true,
-		description: 'The ID of the SMS to retrieve',
+		description: 'The ID of the message to retrieve',
 	},
 ];
