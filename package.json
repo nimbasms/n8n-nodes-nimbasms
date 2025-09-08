@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-nimbasms",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "description": "Nimba SMS node for n8n - Send SMS, manage contacts, campaigns and more",
   "license": "MIT",
   "homepage": "https://github.com/nimbasms/n8n-nodes-nimbasms",
@@ -29,7 +29,10 @@
     "prepublishOnly": "npm run build && npm run test:ci"
   },
   "files": [
-    "dist",
+    "dist/credentials",
+    "dist/nodes",
+    "dist/index.js",
+    "dist/index.d.ts",
     "README.md",
     "LICENSE"
   ],

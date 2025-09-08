@@ -1,32 +1,35 @@
 {
 	"compilerOptions": {
-		"target": "ES2019",
-		"module": "commonjs",
-		"lib": ["ES2019"],
-		"declaration": true,
-		"outDir": "./dist",
-		"rootDir": "./",
-		"strict": true,
-		"noUnusedLocals": true,
-		"noUnusedParameters": true,
-		"noImplicitReturns": true,
-		"noFallthroughCasesInSwitch": true,
-		"noUncheckedIndexedAccess": false,
-		"moduleResolution": "node",
-		"allowSyntheticDefaultImports": true,
-		"esModuleInterop": true,
-		"forceConsistentCasingInFileNames": true,
-		"skipLibCheck": true
+	  "target": "ES2019",
+	  "module": "commonjs",
+	  "lib": ["ES2019"],
+	  "declaration": true,
+	  "outDir": "./dist",
+	  "rootDir": "./",
+	  "strict": true,
+	  "noUnusedLocals": true,
+	  "noUnusedParameters": true,
+	  "noImplicitReturns": true,
+	  "noFallthroughCasesInSwitch": true,
+	  "noUncheckedIndexedAccess": false,
+	  "moduleResolution": "node",
+	  "allowSyntheticDefaultImports": true,
+	  "esModuleInterop": true,
+	  "forceConsistentCasingInFileNames": true,
+	  "skipLibCheck": true
 	},
 	"include": [
-		"credentials/**/*",
-		"nodes/**/*",
-		"index.ts",
-		"tests/**/*"
+	  "credentials/**/*",
+	  "nodes/**/*",
+	  "index.ts"
 	],
 	"exclude": [
-		"dist/**/*",
-		"node_modules/**/*",
-		"**/*.js"
+	  "dist/**/*",
+	  "node_modules/**/*",
+	  "**/*.js",
+	  "tests/**/*",
+	  "**/*.test.ts",
+	  "**/test/**/*"
 	]
-}
+  }
+  

@@ -1,0 +1,28 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+	  "target": "ES2019",
+	  "module": "commonjs",
+	  "lib": ["ES2019"],
+	  "declaration": false,
+	  "outDir": "./dist-test",
+	  "rootDir": "./",
+	  "strict": true,
+	  "moduleResolution": "node",
+	  "allowSyntheticDefaultImports": true,
+	  "esModuleInterop": true,
+	  "forceConsistentCasingInFileNames": true,
+	  "skipLibCheck": true,
+	  "types": ["jest", "node"]
+	},
+	"include": [
+	  "credentials/**/*",
+	  "nodes/**/*",
+	  "tests/**/*",
+	  "index.ts"
+	],
+	"exclude": [
+	  "node_modules/**/*",
+	  "dist/**/*"
+	]
+  } 

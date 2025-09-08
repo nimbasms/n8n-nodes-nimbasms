@@ -1,10 +1,19 @@
 // Setup Jest environnement pour les tests
-global.console = {
-	...console,
-	// Masquer les logs pendant les tests sauf si VERBOSE=true
-	log: process.env.VERBOSE ? console.log : jest.fn(),
-	warn: process.env.VERBOSE ? console.warn : jest.fn(),
-	error: process.env.VERBOSE ? console.error : jest.fn(),
-	info: process.env.VERBOSE ? console.info : jest.fn(),
-	debug: process.env.VERBOSE ? console.debug : jest.fn(),
-}; 
+
+function getVerbose(): boolean {
+	// Utilisation de process.env sans variable globale interdite
+	return process.env.VERBOSE === 'true';
+}
+
+const isVerbose = getVerbose();
+
+// Configuration des mocks console pour les tests
+const originalConsole = console;
+(global as any).console = {
+	...originalConsole,
+	log: isVerbose ? originalConsole.log : jest.fn(),
+	warn: isVerbose ? originalConsole.warn : jest.fn(),
+	error: isVerbose ? originalConsole.error : jest.fn(),
+	info: isVerbose ? originalConsole.info : jest.fn(),
+	debug: isVerbose ? originalConsole.debug : jest.fn(),
+};

@@ -23,8 +23,13 @@ Thumbs.db
 # Test files
 test/
 tests/
+dist-test/
 *.test.js
 *.test.ts
+dist/tests/
+dist/test/
+dist/**/*.test.js
+dist/**/*.test.d.ts
 
 # Only include dist/ in the package
 !dist/
