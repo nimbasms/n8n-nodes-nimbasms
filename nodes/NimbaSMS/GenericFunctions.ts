@@ -3,7 +3,7 @@ import {
 	ILoadOptionsFunctions,
 	IDataObject,
 	IHttpRequestMethods,
-	IRequestOptions,
+	IHttpRequestOptions,
 	NodeApiError,
 	JsonObject,
 } from 'n8n-workflow';
@@ -19,29 +19,29 @@ export async function nimbaSmsApiRequest(
 ): Promise<any> { // eslint-disable-line @typescript-eslint/no-explicit-any
 	const credentials = await this.getCredentials('nimbaSmsApi');
 
-	let options: IRequestOptions = {
+	const options: IHttpRequestOptions = {
 		headers: {
 			'Content-Type': 'application/json',
 		},
 		method,
 		qs,
 		body,
-		uri: uri || `https://api.nimbasms.com/v1/${resource}`,
-		json: true,
+		url: uri || `https://api.nimbasms.com/v1/${resource}`,
+		returnFullResponse: false,
 		auth: {
-			user: credentials.serviceId as string,
+			username: credentials.serviceId as string,
 			password: credentials.secretToken as string,
 		},
+		json: true,
+		...option,
 	};
-
-	options = Object.assign({}, options, option);
 
 	if (Object.keys(body).length === 0) {
 		delete options.body;
 	}
 
 	try {
-		return await this.helpers.request(options);
+		return await this.helpers.httpRequest(options);
 	} catch (error) {
 		throw new NodeApiError(this.getNode(), error as JsonObject);
 	}

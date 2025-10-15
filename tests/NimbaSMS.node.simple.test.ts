@@ -135,7 +135,7 @@ describe('NimbaSMS Node - Tests Simplifiés', () => {
 
 			const result = await nimbaSmsNode.execute.call(mockExecuteFunctions);
 
-			expect(result).toEqual([[{ error: 'API Error' }]]);
+			expect(result).toEqual([[{ json: { error: 'API Error' }, pairedItem: { item: 0 } }]]);
 		});
 	});
 

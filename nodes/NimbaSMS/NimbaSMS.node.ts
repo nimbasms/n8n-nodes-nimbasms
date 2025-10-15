@@ -118,7 +118,7 @@ export class NimbaSMS implements INodeType {
 						}
 					}
 				} catch (error) {
-					console.error('Error loading sender names:', error);
+					// Return empty array on error to prevent blocking the UI
 					return [];
 				}
 
@@ -129,7 +129,7 @@ export class NimbaSMS implements INodeType {
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const items = this.getInputData();
-		const returnData: IDataObject[] = [];
+		const returnData: INodeExecutionData[] = [];
 		const length = items.length;
 		const resource = this.getNodeParameter('resource', 0) as string;
 		const operation = this.getNodeParameter('operation', 0) as string;
@@ -191,7 +191,7 @@ export class NimbaSMS implements INodeType {
 						};
 
 						const responseData = await nimbaSmsApiRequest.call(this, 'POST', 'messages', body);
-						returnData.push(responseData);
+						returnData.push({ json: responseData, pairedItem: { item: i } });
 					} else if (operation === 'verification') {
 						const senderName = this.getNodeParameter('senderNameVerification', i) as string;
 						const to = this.getNodeParameter('to', i) as string;
@@ -235,7 +235,7 @@ export class NimbaSMS implements INodeType {
 						}
 
 						const responseData = await nimbaSmsApiRequest.call(this, 'POST', 'verifications', body);
-						returnData.push(responseData);
+						returnData.push({ json: responseData, pairedItem: { item: i } });
 					} else if (operation === 'getAll') {
 						const returnAll = this.getNodeParameter('returnAll', i) as boolean;
 						const additionalFields = this.getNodeParameter('additionalFields', i) as IDataObject;
@@ -258,7 +258,9 @@ export class NimbaSMS implements INodeType {
 								{},
 								qs,
 							);
-							returnData.push.apply(returnData, responseData);
+							responseData.forEach((item: IDataObject) => {
+								returnData.push({ json: item, pairedItem: { item: i } });
+							});
 						} else {
 							const limit = this.getNodeParameter('limit', i) as number;
 							qs.limit = limit;
@@ -266,12 +268,15 @@ export class NimbaSMS implements INodeType {
 								qs.offset = additionalFields.offset;
 							}
 							const responseData = await nimbaSmsApiRequest.call(this, 'GET', 'messages', {}, qs);
-							returnData.push.apply(returnData, responseData.results || []);
+							const results = responseData.results || [];
+							results.forEach((item: IDataObject) => {
+								returnData.push({ json: item, pairedItem: { item: i } });
+							});
 						}
 					} else if (operation === 'get') {
 						const smsId = this.getNodeParameter('smsId', i) as string;
 						const responseData = await nimbaSmsApiRequest.call(this, 'GET', `messages/${smsId}`);
-						returnData.push(responseData);
+						returnData.push({ json: responseData, pairedItem: { item: i } });
 					}
 				} else if (resource === 'contact') {
 					if (operation === 'create') {
@@ -301,7 +306,7 @@ export class NimbaSMS implements INodeType {
 						}
 
 						const responseData = await nimbaSmsApiRequest.call(this, 'POST', 'contacts', body);
-						returnData.push(responseData);
+						returnData.push({ json: responseData, pairedItem: { item: i } });
 					} else if (operation === 'getAll') {
 						const returnAll = this.getNodeParameter('returnAll', i) as boolean;
 						const filters = this.getNodeParameter('filters', i) as IDataObject;
@@ -321,7 +326,9 @@ export class NimbaSMS implements INodeType {
 								{},
 								qs,
 							);
-							returnData.push.apply(returnData, responseData);
+							responseData.forEach((item: IDataObject) => {
+								returnData.push({ json: item, pairedItem: { item: i } });
+							});
 						} else {
 							const limit = this.getNodeParameter('limit', i) as number;
 							qs.limit = limit;
@@ -329,7 +336,10 @@ export class NimbaSMS implements INodeType {
 								qs.offset = filters.offset;
 							}
 							const responseData = await nimbaSmsApiRequest.call(this, 'GET', 'contacts', {}, qs);
-							returnData.push.apply(returnData, responseData.results || []);
+							const results = responseData.results || [];
+							results.forEach((item: IDataObject) => {
+								returnData.push({ json: item, pairedItem: { item: i } });
+							});
 						}
 					}
 				} else if (resource === 'group') {
@@ -355,7 +365,9 @@ export class NimbaSMS implements INodeType {
 								{},
 								qs,
 							);
-							returnData.push.apply(returnData, responseData);
+							responseData.forEach((item: IDataObject) => {
+								returnData.push({ json: item, pairedItem: { item: i } });
+							});
 						} else {
 							const limit = this.getNodeParameter('limit', i) as number;
 							qs.limit = limit;
@@ -363,13 +375,16 @@ export class NimbaSMS implements INodeType {
 								qs.offset = filters.offset;
 							}
 							const responseData = await nimbaSmsApiRequest.call(this, 'GET', 'groups', {}, qs);
-							returnData.push.apply(returnData, responseData.results || []);
+							const results = responseData.results || [];
+							results.forEach((item: IDataObject) => {
+								returnData.push({ json: item, pairedItem: { item: i } });
+							});
 						}
 					}
 				} else if (resource === 'account') {
 					if (operation === 'getBalance') {
 						const responseData = await nimbaSmsApiRequest.call(this, 'GET', 'accounts');
-						returnData.push(responseData);
+						returnData.push({ json: responseData, pairedItem: { item: i } });
 					}
 				} else if (resource === 'purchase') {
 					if (operation === 'getAll') {
@@ -397,7 +412,9 @@ export class NimbaSMS implements INodeType {
 								{},
 								qs,
 							);
-							returnData.push.apply(returnData, responseData);
+							responseData.forEach((item: IDataObject) => {
+								returnData.push({ json: item, pairedItem: { item: i } });
+							});
 						} else {
 							const limit = this.getNodeParameter('limit', i) as number;
 							qs.limit = limit;
@@ -405,7 +422,10 @@ export class NimbaSMS implements INodeType {
 								qs.offset = additionalFields.offset;
 							}
 							const responseData = await nimbaSmsApiRequest.call(this, 'GET', 'purchases', {}, qs);
-							returnData.push.apply(returnData, responseData.results || []);
+							const results = responseData.results || [];
+							results.forEach((item: IDataObject) => {
+								returnData.push({ json: item, pairedItem: { item: i } });
+							});
 						}
 					}
 				} else if (resource === 'senderName') {
@@ -424,7 +444,9 @@ export class NimbaSMS implements INodeType {
 								{},
 								qs,
 							);
-							returnData.push.apply(returnData, responseData);
+							responseData.forEach((item: IDataObject) => {
+								returnData.push({ json: item, pairedItem: { item: i } });
+							});
 						} else {
 							const limit = this.getNodeParameter('limit', i) as number;
 							qs.limit = limit;
@@ -438,19 +460,22 @@ export class NimbaSMS implements INodeType {
 								{},
 								qs,
 							);
-							returnData.push.apply(returnData, responseData.results || []);
+							const results = responseData.results || [];
+							results.forEach((item: IDataObject) => {
+								returnData.push({ json: item, pairedItem: { item: i } });
+							});
 						}
 					}
 				}
 			} catch (error) {
 				if (this.continueOnFail()) {
-					returnData.push({ error: (error as Error).message });
+					returnData.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });
 					continue;
 				}
 				throw error;
 			}
 		}
 
-		return [this.helpers.returnJsonArray(returnData)];
+		return [returnData];
 	}
 }

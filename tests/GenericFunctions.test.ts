@@ -14,7 +14,7 @@ import { IExecuteFunctions, NodeApiError } from 'n8n-workflow';
 const mockExecuteFunctions = {
 	getCredentials: jest.fn(),
 	helpers: {
-		request: jest.fn(),
+		httpRequest: jest.fn(),
 	},
 	getNode: jest.fn(),
 } as unknown as IExecuteFunctions;
@@ -154,7 +154,7 @@ describe('GenericFunctions', () => {
 
 		it('devrait effectuer une requête API réussie', async () => {
 			const mockResponse = { success: true, data: 'test' };
-			(mockExecuteFunctions.helpers.request as jest.Mock).mockResolvedValue(mockResponse);
+			(mockExecuteFunctions.helpers.httpRequest as jest.Mock).mockResolvedValue(mockResponse);
 
 			const result = await nimbaSmsApiRequest.call(
 				mockExecuteFunctions,
@@ -165,16 +165,17 @@ describe('GenericFunctions', () => {
 			);
 
 			expect(result).toEqual(mockResponse);
-			expect(mockExecuteFunctions.helpers.request).toHaveBeenCalledWith({
+			expect(mockExecuteFunctions.helpers.httpRequest).toHaveBeenCalledWith({
 				headers: {
 					'Content-Type': 'application/json',
 				},
 				method: 'GET',
 				qs: {},
-				uri: 'https://api.nimbasms.com/v1/messages',
+				url: 'https://api.nimbasms.com/v1/messages',
+				returnFullResponse: false,
 				json: true,
 				auth: {
-					user: 'test-service-id',
+					username: 'test-service-id',
 					password: 'test-secret-token',
 				},
 			});
@@ -182,12 +183,12 @@ describe('GenericFunctions', () => {
 
 		it('devrait inclure le body quand fourni', async () => {
 			const mockResponse = { success: true };
-			(mockExecuteFunctions.helpers.request as jest.Mock).mockResolvedValue(mockResponse);
+			(mockExecuteFunctions.helpers.httpRequest as jest.Mock).mockResolvedValue(mockResponse);
 
 			const body = { message: 'test' };
 			await nimbaSmsApiRequest.call(mockExecuteFunctions, 'POST', 'messages', body);
 
-			expect(mockExecuteFunctions.helpers.request).toHaveBeenCalledWith(
+			expect(mockExecuteFunctions.helpers.httpRequest).toHaveBeenCalledWith(
 				expect.objectContaining({
 					body,
 					method: 'POST',
@@ -197,7 +198,7 @@ describe('GenericFunctions', () => {
 
 		it('devrait utiliser une URI personnalisée si fournie', async () => {
 			const mockResponse = { success: true };
-			(mockExecuteFunctions.helpers.request as jest.Mock).mockResolvedValue(mockResponse);
+			(mockExecuteFunctions.helpers.httpRequest as jest.Mock).mockResolvedValue(mockResponse);
 
 			const customUri = 'https://custom.api.com/endpoint';
 			await nimbaSmsApiRequest.call(
@@ -209,16 +210,16 @@ describe('GenericFunctions', () => {
 				customUri,
 			);
 
-			expect(mockExecuteFunctions.helpers.request).toHaveBeenCalledWith(
+			expect(mockExecuteFunctions.helpers.httpRequest).toHaveBeenCalledWith(
 				expect.objectContaining({
-					uri: customUri,
+					url: customUri,
 				}),
 			);
 		});
 
 		it('devrait lancer une NodeApiError en cas d\'erreur', async () => {
 			const mockError = new Error('API Error');
-			(mockExecuteFunctions.helpers.request as jest.Mock).mockRejectedValue(mockError);
+			(mockExecuteFunctions.helpers.httpRequest as jest.Mock).mockRejectedValue(mockError);
 			(mockExecuteFunctions.getNode as jest.Mock).mockReturnValue({ name: 'Test Node' });
 
 			await expect(
@@ -247,7 +248,7 @@ describe('GenericFunctions', () => {
 				},
 			];
 
-			(mockExecuteFunctions.helpers.request as jest.Mock)
+			(mockExecuteFunctions.helpers.httpRequest as jest.Mock)
 				.mockResolvedValueOnce(mockResponses[0])
 				.mockResolvedValueOnce(mockResponses[1]);
 
@@ -259,12 +260,12 @@ describe('GenericFunctions', () => {
 			);
 
 			expect(result).toEqual([{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }]);
-			expect(mockExecuteFunctions.helpers.request).toHaveBeenCalledTimes(2);
+			expect(mockExecuteFunctions.helpers.httpRequest).toHaveBeenCalledTimes(2);
 		});
 
 		it('devrait gérer les réponses sans propriété de résultats', async () => {
 			const mockResponse = { next: null };
-			(mockExecuteFunctions.helpers.request as jest.Mock).mockResolvedValue(mockResponse);
+			(mockExecuteFunctions.helpers.httpRequest as jest.Mock).mockResolvedValue(mockResponse);
 
 			const result = await nimbaSmsApiRequestAllItems.call(
 				mockExecuteFunctions,
@@ -281,7 +282,7 @@ describe('GenericFunctions', () => {
 				results: [{ id: 1 }],
 				next: null,
 			};
-			(mockExecuteFunctions.helpers.request as jest.Mock).mockResolvedValue(mockResponse);
+			(mockExecuteFunctions.helpers.httpRequest as jest.Mock).mockResolvedValue(mockResponse);
 
 			const result = await nimbaSmsApiRequestAllItems.call(
 				mockExecuteFunctions,
@@ -291,7 +292,7 @@ describe('GenericFunctions', () => {
 			);
 
 			expect(result).toEqual([{ id: 1 }]);
-			expect(mockExecuteFunctions.helpers.request).toHaveBeenCalledTimes(1);
+			expect(mockExecuteFunctions.helpers.httpRequest).toHaveBeenCalledTimes(1);
 		});
 	});
 }); 

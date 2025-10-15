@@ -72,7 +72,7 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 						message: 'Test message',
 					},
 				);
-				expect(result).toEqual([[mockResponse]]);
+				expect(result).toEqual([[{ json: mockResponse, pairedItem: { item: 0 } }]]);
 			});
 
 			it('devrait lancer une erreur pour aucun contact', async () => {
@@ -283,7 +283,7 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 
 				expect(mockedGenericFunctions.nimbaSmsApiRequest).toHaveBeenCalledWith(
 					'GET',
-					'/messages/sms-123',
+					'messages/sms-123',
 				);
 			});
 		});
@@ -559,7 +559,7 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 
 			const result = await nimbaSmsNode.execute.call(mockExecuteFunctions);
 
-			expect(result).toEqual([[{ error: 'API Error' }]]);
+			expect(result).toEqual([[{ json: { error: 'API Error' }, pairedItem: { item: 0 } }]]);
 		});
 
 		it('devrait lancer l\'erreur si continueOnFail est false', async () => {
