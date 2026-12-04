@@ -22,13 +22,29 @@ describe('SmsDescription', () => {
 			const fieldNames = smsFields.map(field => field.name);
 			
 			// Vérifier que les champs principaux sont présents
+			expect(fieldNames).toContain('channel');
 			expect(fieldNames).toContain('senderName');
 			expect(fieldNames).toContain('contact');
 			expect(fieldNames).toContain('message');
+			expect(fieldNames).toContain('whatsappTemplateName');
+			expect(fieldNames).toContain('emailTo');
+			expect(fieldNames).toContain('emailSubject');
+			expect(fieldNames).toContain('channels');
 			expect(fieldNames).toContain('to');
+			expect(fieldNames).toContain('verificationId');
+			expect(fieldNames).toContain('code');
 			expect(fieldNames).toContain('returnAll');
 			expect(fieldNames).toContain('limit');
 			expect(fieldNames).toContain('smsId');
+		});
+
+		it('devrait exposer les opérations de vérification', () => {
+			const operationValues = (smsOperations[0].options as Array<{ value: string }>).map(
+				(option) => option.value,
+			);
+			expect(operationValues).toEqual(
+				expect.arrayContaining(['send', 'verification', 'verify', 'getAll', 'get']),
+			);
 		});
 
 		it('devrait avoir des champs avec les bonnes propriétés de base', () => {

@@ -54,6 +54,7 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 				mockExecuteFunctions.getNodeParameter
 					.mockReturnValueOnce('message') // resource
 					.mockReturnValueOnce('send') // operation
+					.mockReturnValueOnce('sms') // channel
 					.mockReturnValueOnce('TestSender') // senderName
 					.mockReturnValueOnce(mockContactsData) // contact
 					.mockReturnValueOnce('Test message'); // message
@@ -79,6 +80,7 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 				mockExecuteFunctions.getNodeParameter
 					.mockReturnValueOnce('message') // resource
 					.mockReturnValueOnce('send') // operation
+					.mockReturnValueOnce('sms') // channel
 					.mockReturnValueOnce('TestSender') // senderName
 					.mockReturnValueOnce({ contact: [] }) // contact vide
 					.mockReturnValueOnce('Test message'); // message
@@ -98,6 +100,7 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 				mockExecuteFunctions.getNodeParameter
 					.mockReturnValueOnce('message') // resource
 					.mockReturnValueOnce('send') // operation
+					.mockReturnValueOnce('sms') // channel
 					.mockReturnValueOnce('TestSender') // senderName
 					.mockReturnValueOnce(tooManyContacts) // contact
 					.mockReturnValueOnce('Test message'); // message
@@ -113,6 +116,7 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 				mockExecuteFunctions.getNodeParameter
 					.mockReturnValueOnce('message') // resource
 					.mockReturnValueOnce('send') // operation
+					.mockReturnValueOnce('sms') // channel
 					.mockReturnValueOnce('TestSender') // senderName
 					.mockReturnValueOnce(mockContactsData) // contact
 					.mockReturnValueOnce('Test message'); // message
@@ -130,6 +134,7 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 				mockExecuteFunctions.getNodeParameter
 					.mockReturnValueOnce('message') // resource
 					.mockReturnValueOnce('send') // operation
+					.mockReturnValueOnce('sms') // channel
 					.mockReturnValueOnce('TestSender') // senderName
 					.mockReturnValueOnce(mockContactsData) // contact
 					.mockReturnValueOnce('Very long message'); // message
@@ -147,10 +152,11 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 				mockExecuteFunctions.getNodeParameter
 					.mockReturnValueOnce('message') // resource
 					.mockReturnValueOnce('verification') // operation
+					.mockReturnValueOnce(['sms']) // channels
+					.mockReturnValueOnce({ expiry_time: 10, attempts: 5, code_length: 6 }) // additionalFields
 					.mockReturnValueOnce('TestSender') // senderNameVerification
 					.mockReturnValueOnce('+224623000000') // to
-					.mockReturnValueOnce('Code: <1234>') // message
-					.mockReturnValueOnce({ expiry_time: 10, attempts: 5, code_length: 6 }); // additionalFields
+					.mockReturnValueOnce('Code: <1234>'); // message
 
 				mockedGenericFunctions.validatePhoneNumber.mockReturnValue(true);
 				mockedGenericFunctions.formatPhoneNumber.mockReturnValue('+224623000000');
@@ -164,6 +170,7 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 					'POST',
 					'verifications',
 					{
+						channels: ['sms'],
 						to: '+224623000000',
 						message: 'Code: <1234>',
 						sender_name: 'TestSender',
@@ -178,10 +185,11 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 				mockExecuteFunctions.getNodeParameter
 					.mockReturnValueOnce('message') // resource
 					.mockReturnValueOnce('verification') // operation
+					.mockReturnValueOnce(['sms']) // channels
+					.mockReturnValueOnce({}) // additionalFields
 					.mockReturnValueOnce('TestSender') // senderNameVerification
 					.mockReturnValueOnce('invalid') // to
-					.mockReturnValueOnce('Code: <1234>') // message
-					.mockReturnValueOnce({}); // additionalFields
+					.mockReturnValueOnce('Code: <1234>'); // message
 
 				mockedGenericFunctions.validatePhoneNumber.mockReturnValue(false);
 
@@ -194,10 +202,11 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 				mockExecuteFunctions.getNodeParameter
 					.mockReturnValueOnce('message') // resource
 					.mockReturnValueOnce('verification') // operation
+					.mockReturnValueOnce(['sms']) // channels
+					.mockReturnValueOnce({}) // additionalFields
 					.mockReturnValueOnce('TestSender') // senderNameVerification
 					.mockReturnValueOnce('+224623000000') // to
-					.mockReturnValueOnce('Code sans placeholder') // message
-					.mockReturnValueOnce({}); // additionalFields
+					.mockReturnValueOnce('Code sans placeholder'); // message
 
 				mockedGenericFunctions.validatePhoneNumber.mockReturnValue(true);
 
@@ -212,10 +221,11 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 				mockExecuteFunctions.getNodeParameter
 					.mockReturnValueOnce('message') // resource
 					.mockReturnValueOnce('verification') // operation
+					.mockReturnValueOnce(['sms']) // channels
+					.mockReturnValueOnce({}) // additionalFields
 					.mockReturnValueOnce('TestSender') // senderNameVerification
 					.mockReturnValueOnce('+224623000000') // to
-					.mockReturnValueOnce(longMessage) // message
-					.mockReturnValueOnce({}); // additionalFields
+					.mockReturnValueOnce(longMessage); // message
 
 				mockedGenericFunctions.validatePhoneNumber.mockReturnValue(true);
 
@@ -285,6 +295,164 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 					'GET',
 					'messages/sms-123',
 				);
+			});
+		});
+
+		describe('whatsapp channel', () => {
+			it('devrait envoyer un message WhatsApp avec un template', async () => {
+				const mockContactsData = { contact: [{ phoneNumber: '623000000' }] };
+
+				mockExecuteFunctions.getNodeParameter
+					.mockReturnValueOnce('message') // resource
+					.mockReturnValueOnce('send') // operation
+					.mockReturnValueOnce('whatsapp') // channel
+					.mockReturnValueOnce('TestSender') // senderName
+					.mockReturnValueOnce(mockContactsData) // contact
+					.mockReturnValueOnce('') // message
+					.mockReturnValueOnce('welcome') // whatsappTemplateName
+					.mockReturnValueOnce({ body: { '1': 'John' } }); // whatsappTemplateVariables
+
+				mockedGenericFunctions.validatePhoneNumber.mockReturnValue(true);
+				mockedGenericFunctions.formatPhoneNumber.mockReturnValue('623000000');
+
+				await nimbaSmsNode.execute.call(mockExecuteFunctions);
+
+				expect(mockedGenericFunctions.nimbaSmsApiRequest).toHaveBeenCalledWith(
+					'POST',
+					'messages',
+					{
+						to: ['623000000'],
+						sender_name: 'TestSender',
+						channel: 'whatsapp',
+						template_name: 'welcome',
+						template_variables: { body: { '1': 'John' } },
+					},
+				);
+			});
+
+			it('devrait exiger un template pour WhatsApp', async () => {
+				const mockContactsData = { contact: [{ phoneNumber: '623000000' }] };
+
+				mockExecuteFunctions.getNodeParameter
+					.mockReturnValueOnce('message') // resource
+					.mockReturnValueOnce('send') // operation
+					.mockReturnValueOnce('whatsapp') // channel
+					.mockReturnValueOnce('TestSender') // senderName
+					.mockReturnValueOnce(mockContactsData) // contact
+					.mockReturnValueOnce('') // message
+					.mockReturnValueOnce('') // whatsappTemplateName
+					.mockReturnValueOnce({}); // whatsappTemplateVariables
+
+				mockedGenericFunctions.validatePhoneNumber.mockReturnValue(true);
+
+				await expect(nimbaSmsNode.execute.call(mockExecuteFunctions)).rejects.toThrow(
+					NodeOperationError,
+				);
+			});
+		});
+
+		describe('email channel', () => {
+			it('devrait envoyer un email avec HTML et reply-to', async () => {
+				mockExecuteFunctions.getNodeParameter
+					.mockReturnValueOnce('message') // resource
+					.mockReturnValueOnce('send') // operation
+					.mockReturnValueOnce('email') // channel
+					.mockReturnValueOnce('no-reply@example.com') // emailSenderName
+					.mockReturnValueOnce('client@example.com') // emailTo
+					.mockReturnValueOnce('Invoice') // emailSubject
+					.mockReturnValueOnce('Hello') // emailMessage
+					.mockReturnValueOnce('<p>Hi</p>') // emailHtml
+					.mockReturnValueOnce('support@example.com') // emailReplyTo
+					.mockReturnValueOnce([]); // emailAttachments
+
+				mockedGenericFunctions.validateEmail.mockReturnValue(true);
+
+				await nimbaSmsNode.execute.call(mockExecuteFunctions);
+
+				expect(mockedGenericFunctions.nimbaSmsApiRequest).toHaveBeenCalledWith(
+					'POST',
+					'messages',
+					{
+						to: ['client@example.com'],
+						sender_name: 'no-reply@example.com',
+						channel: 'email',
+						subject: 'Invoice',
+						message: 'Hello',
+						html: '<p>Hi</p>',
+						reply_to: ['support@example.com'],
+					},
+				);
+			});
+
+			it('devrait rejeter une adresse email invalide', async () => {
+				mockExecuteFunctions.getNodeParameter
+					.mockReturnValueOnce('message') // resource
+					.mockReturnValueOnce('send') // operation
+					.mockReturnValueOnce('email') // channel
+					.mockReturnValueOnce('no-reply@example.com') // emailSenderName
+					.mockReturnValueOnce('invalid-email') // emailTo
+					.mockReturnValueOnce('Invoice') // emailSubject
+					.mockReturnValueOnce('Hello') // emailMessage
+					.mockReturnValueOnce('') // emailHtml
+					.mockReturnValueOnce('') // emailReplyTo
+					.mockReturnValueOnce([]); // emailAttachments
+
+				mockedGenericFunctions.validateEmail.mockReturnValue(false);
+
+				await expect(nimbaSmsNode.execute.call(mockExecuteFunctions)).rejects.toThrow(
+					NodeOperationError,
+				);
+			});
+		});
+
+		describe('verification email channel', () => {
+			it('devrait envoyer une vérification par email', async () => {
+				mockExecuteFunctions.getNodeParameter
+					.mockReturnValueOnce('message') // resource
+					.mockReturnValueOnce('verification') // operation
+					.mockReturnValueOnce(['email']) // channels
+					.mockReturnValueOnce({}) // additionalFields
+					.mockReturnValueOnce('client@example.com') // email
+					.mockReturnValueOnce('no-reply@example.com') // emailSenderNameVerification
+					.mockReturnValueOnce('Your code'); // emailSubjectVerification
+
+				mockedGenericFunctions.validateEmail.mockReturnValue(true);
+
+				await nimbaSmsNode.execute.call(mockExecuteFunctions);
+
+				expect(mockedGenericFunctions.nimbaSmsApiRequest).toHaveBeenCalledWith(
+					'POST',
+					'verifications',
+					{
+						channels: ['email'],
+						email: 'client@example.com',
+						email_sender_name: 'no-reply@example.com',
+						email_subject: 'Your code',
+						message: 'Code de vérification : <1234>',
+					},
+				);
+			});
+		});
+
+		describe('verify operation', () => {
+			it('devrait vérifier un code', async () => {
+				mockExecuteFunctions.getNodeParameter
+					.mockReturnValueOnce('message') // resource
+					.mockReturnValueOnce('verify') // operation
+					.mockReturnValueOnce('verification-123') // verificationId
+					.mockReturnValueOnce('1234'); // code
+
+				const mockResponse = { status: 'verified' };
+				mockedGenericFunctions.nimbaSmsApiRequest.mockResolvedValue(mockResponse);
+
+				const result = await nimbaSmsNode.execute.call(mockExecuteFunctions);
+
+				expect(mockedGenericFunctions.nimbaSmsApiRequest).toHaveBeenCalledWith(
+					'PATCH',
+					'verifications/verification-123',
+					{ code: '1234' },
+				);
+				expect(result).toEqual([[{ json: mockResponse, pairedItem: { item: 0 } }]]);
 			});
 		});
 	});
