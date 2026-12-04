@@ -11,7 +11,8 @@ A comprehensive n8n community node that integrates with the Nimba SMS API, enabl
 
 ## 🚀 Features
 
-- ✅ **SMS Operations**: Send individual SMS and retrieve message history
+- ✅ **Messaging**: Send SMS, WhatsApp and email messages, and retrieve message history
+- ✅ **Verifications**: Send and check verification codes over SMS, WhatsApp and email
 - ✅ **Contact Management**: Create, update, delete, and organize contacts
 - ✅ **Group Management**: Organize contacts into groups for targeted campaigns
 - ✅ **Account Operations**: Check balance, view SMS packs, and monitor usage
@@ -63,10 +64,12 @@ Before using this node, configure your Nimba SMS API credentials:
 
 ## 📱 Supported Operations
 
-### SMS Operations
-- **Send**: Send individual SMS messages
-- **Get Many**: Retrieve SMS history with filtering options
-- **Get**: Get details of a specific SMS message
+### Message Operations
+- **Send**: Send SMS, WhatsApp (validated template) or email messages
+- **Verification OTP**: Send a verification code over SMS, WhatsApp and/or email
+- **Verify Code**: Check a code received by a recipient
+- **Get Many**: Retrieve message history with filtering options
+- **Get**: Get details of a specific message
 
 ### Contact Operations
 - **Create**: Add new contacts with optional group assignment
@@ -92,11 +95,75 @@ Before using this node, configure your Nimba SMS API credentials:
 
 ```json
 {
-  "resource": "sms",
+  "resource": "message",
   "operation": "send",
+  "channel": "sms",
   "senderName": "YourBrand",
   "contact": "+224123456789",
   "message": "Hello from n8n! Your order has been confirmed."
+}
+```
+
+### Send a WhatsApp Message
+
+```json
+{
+  "resource": "message",
+  "operation": "send",
+  "channel": "whatsapp",
+  "senderName": "YourBrand",
+  "contact": "+224123456789",
+  "whatsappTemplateName": "order_confirmation",
+  "whatsappTemplateVariables": {
+    "body": {
+      "1": "John"
+    }
+  }
+}
+```
+
+### Send an Email
+
+```json
+{
+  "resource": "message",
+  "operation": "send",
+  "channel": "email",
+  "emailSenderName": "no-reply@example.com",
+  "emailTo": "client@example.com",
+  "emailSubject": "Your invoice",
+  "emailMessage": "Plain text version of the email",
+  "emailHtml": "<p>HTML version of the email</p>",
+  "emailReplyTo": "support@example.com"
+}
+```
+
+### Send a Verification Code
+
+```json
+{
+  "resource": "message",
+  "operation": "verification",
+  "channels": ["sms", "whatsapp"],
+  "senderNameVerification": "YourBrand",
+  "to": "+224123456789",
+  "message": "Your verification code is <1234>",
+  "additionalFields": {
+    "expiry_time": 5,
+    "attempts": 3,
+    "code_length": 4
+  }
+}
+```
+
+### Verify a Code
+
+```json
+{
+  "resource": "message",
+  "operation": "verify",
+  "verificationId": "XXXXXXXXXXXXXXXXXXXXX",
+  "code": "1234"
 }
 ```
 

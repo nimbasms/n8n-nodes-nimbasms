@@ -14,6 +14,7 @@ import {
 	nimbaSmsApiRequest,
 	nimbaSmsApiRequestAllItems,
 	validatePhoneNumber,
+	validateEmail,
 	formatPhoneNumber,
 	validateMessage,
 } from './GenericFunctions';
@@ -34,7 +35,7 @@ export class NimbaSMS implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Send SMS, manage campaigns, and track delivery reports using the Nimba SMS API with ease.',
+			'Send SMS, WhatsApp and email messages, manage contacts, and track delivery reports using the Nimba SMS API with ease.',
 		defaults: {
 			name: 'Nimba SMS',
 		},
@@ -56,7 +57,7 @@ export class NimbaSMS implements INodeType {
 					{
 						name: 'Message',
 						value: 'message',
-						description: 'Send and manage SMS',
+						description: 'Send and manage SMS, WhatsApp and email messages',
 					},
 					{
 						name: 'Contact',
@@ -138,92 +139,240 @@ export class NimbaSMS implements INodeType {
 			try {
 				if (resource === 'message') {
 					if (operation === 'send') {
-						const senderName = this.getNodeParameter('senderName', i) as string;
-						const contactsData = this.getNodeParameter('contact', i) as IDataObject;
-						const message = this.getNodeParameter('message', i) as string;
-						const contactList: string[] = [];
-						if (contactsData.contact && Array.isArray(contactsData.contact)) {
-							for (const contact of contactsData.contact as IDataObject[]) {
-								if (contact.phoneNumber && typeof contact.phoneNumber === 'string') {
-									contactList.push(contact.phoneNumber.trim());
-								}
-							}
-						}
+						const channel = (this.getNodeParameter('channel', i) as string) || 'sms';
+						const body: IDataObject = {};
 
-						if (contactList.length === 0) {
-							throw new NodeOperationError(
-								this.getNode(),
-								`No valid contacts provided. Please provide at least one phone number.`,
-								{ itemIndex: i },
-							);
-						}
+						if (channel === 'email') {
+							const emailSenderName = this.getNodeParameter('emailSenderName', i) as string;
+							const emailTo = this.getNodeParameter('emailTo', i) as string;
+							const emailSubject = this.getNodeParameter('emailSubject', i) as string;
+							const emailMessage = this.getNodeParameter('emailMessage', i) as string;
+							const emailHtml = this.getNodeParameter('emailHtml', i) as string;
+							const emailReplyTo = this.getNodeParameter('emailReplyTo', i) as string;
+							const emailAttachments = this.getNodeParameter(
+								'emailAttachments',
+								i,
+							) as IDataObject[];
 
-						if (contactList.length > 50) {
-							throw new NodeOperationError(
-								this.getNode(),
-								`Too many contacts. Maximum 50 contacts allowed.`,
-								{ itemIndex: i },
-							);
-						}
-						const formattedContacts = contactList.map((contact) => {
-							if (!validatePhoneNumber(contact)) {
+							const recipients = emailTo
+								.split(',')
+								.map((recipient) => recipient.trim())
+								.filter((recipient) => recipient !== '');
+							if (recipients.length === 0) {
 								throw new NodeOperationError(
 									this.getNode(),
-									`Invalid phone number "${contact}". Please provide a valid phone number.`,
+									'No valid recipients provided. Please provide at least one email address.',
 									{ itemIndex: i },
 								);
 							}
-							return formatPhoneNumber(contact);
-						});
+							for (const recipient of recipients) {
+								if (!validateEmail(recipient)) {
+									throw new NodeOperationError(
+										this.getNode(),
+										`Invalid email address "${recipient}".`,
+										{ itemIndex: i },
+									);
+								}
+							}
 
-						if (!validateMessage(message)) {
-							throw new NodeOperationError(
-								this.getNode(),
-								`Message too long. Maximum 665 characters allowed.`,
-								{ itemIndex: i },
-							);
+							const replyTo = emailReplyTo
+								.split(',')
+								.map((recipient) => recipient.trim())
+								.filter((recipient) => recipient !== '');
+							for (const recipient of replyTo) {
+								if (!validateEmail(recipient)) {
+									throw new NodeOperationError(
+										this.getNode(),
+										`Invalid reply-to email address "${recipient}".`,
+										{ itemIndex: i },
+									);
+								}
+							}
+
+							body.to = recipients;
+							body.sender_name = emailSenderName;
+							body.channel = 'email';
+							body.subject = emailSubject;
+							if (emailMessage) {
+								body.message = emailMessage;
+							}
+							if (emailHtml) {
+								body.html = emailHtml;
+							}
+							if (replyTo.length > 0) {
+								body.reply_to = replyTo;
+							}
+							if (Array.isArray(emailAttachments) && emailAttachments.length > 0) {
+								body.attachments = emailAttachments;
+							}
+						} else {
+							const senderName = this.getNodeParameter('senderName', i) as string;
+							const contactsData = this.getNodeParameter('contact', i) as IDataObject;
+							const message = this.getNodeParameter('message', i, '') as string;
+							const contactList: string[] = [];
+							if (contactsData.contact && Array.isArray(contactsData.contact)) {
+								for (const contact of contactsData.contact as IDataObject[]) {
+									if (contact.phoneNumber && typeof contact.phoneNumber === 'string') {
+										contactList.push(contact.phoneNumber.trim());
+									}
+								}
+							}
+
+							if (contactList.length === 0) {
+								throw new NodeOperationError(
+									this.getNode(),
+									`No valid contacts provided. Please provide at least one phone number.`,
+									{ itemIndex: i },
+								);
+							}
+
+							if (contactList.length > 50) {
+								throw new NodeOperationError(
+									this.getNode(),
+									`Too many contacts. Maximum 50 contacts allowed.`,
+									{ itemIndex: i },
+								);
+							}
+							const formattedContacts = contactList.map((contact) => {
+								if (!validatePhoneNumber(contact)) {
+									throw new NodeOperationError(
+										this.getNode(),
+										`Invalid phone number "${contact}". Please provide a valid phone number.`,
+										{ itemIndex: i },
+									);
+								}
+								return formatPhoneNumber(contact);
+							});
+
+							body.to = formattedContacts;
+							body.sender_name = senderName;
+
+							if (channel === 'whatsapp') {
+								const templateName = this.getNodeParameter(
+									'whatsappTemplateName',
+									i,
+								) as string;
+								const templateVariables = this.getNodeParameter(
+									'whatsappTemplateVariables',
+									i,
+									{},
+								) as IDataObject;
+
+								if (!templateName) {
+									throw new NodeOperationError(
+										this.getNode(),
+										'Template Name is required to send a WhatsApp message.',
+										{ itemIndex: i },
+									);
+								}
+
+								body.channel = 'whatsapp';
+								body.template_name = templateName;
+								if (templateVariables && Object.keys(templateVariables).length > 0) {
+									body.template_variables = templateVariables;
+								}
+								if (message) {
+									body.message = message;
+								}
+							} else {
+								if (!message) {
+									throw new NodeOperationError(
+										this.getNode(),
+										'Message is required to send an SMS.',
+										{ itemIndex: i },
+									);
+								}
+								if (!validateMessage(message)) {
+									throw new NodeOperationError(
+										this.getNode(),
+										`Message too long. Maximum 665 characters allowed.`,
+										{ itemIndex: i },
+									);
+								}
+								body.message = message;
+							}
 						}
-
-						const body: IDataObject = {
-							sender_name: senderName,
-							to: formattedContacts,
-							message,
-						};
 
 						const responseData = await nimbaSmsApiRequest.call(this, 'POST', 'messages', body);
 						returnData.push({ json: responseData, pairedItem: { item: i } });
 					} else if (operation === 'verification') {
-						const senderName = this.getNodeParameter('senderNameVerification', i) as string;
-						const to = this.getNodeParameter('to', i) as string;
-						const message = this.getNodeParameter('message', i) as string;
+						const channels =
+							(this.getNodeParameter('channels', i) as string[]) || ['sms'];
 						const additionalFields = this.getNodeParameter('additionalFields', i) as IDataObject;
-						if (!validatePhoneNumber(to)) {
+						const usesPhone = channels.includes('sms') || channels.includes('whatsapp');
+						const usesEmail = channels.includes('email');
+
+						if (channels.length === 0) {
 							throw new NodeOperationError(
 								this.getNode(),
-								`Invalid phone number "${to}". Please provide a valid phone number.`,
-								{ itemIndex: i },
-							);
-						}
-						if (!message.includes('<1234>')) {
-							throw new NodeOperationError(
-								this.getNode(),
-								`Message must contain <1234> placeholder for OTP code.`,
-								{ itemIndex: i },
-							);
-						}
-						if (message.length > 153) {
-							throw new NodeOperationError(
-								this.getNode(),
-								`Message too long. Maximum 153 characters allowed for OTP verification.`,
+								'Please select at least one verification channel.',
 								{ itemIndex: i },
 							);
 						}
 
-						const body: IDataObject = {
-							to: formatPhoneNumber(to),
-							message,
-							sender_name: senderName,
-						};
+						const body: IDataObject = { channels };
+
+						if (usesPhone) {
+							const senderName = this.getNodeParameter('senderNameVerification', i) as string;
+							const to = this.getNodeParameter('to', i) as string;
+							const message = this.getNodeParameter('message', i, '') as string;
+
+							if (!validatePhoneNumber(to)) {
+								throw new NodeOperationError(
+									this.getNode(),
+									`Invalid phone number "${to}". Please provide a valid phone number.`,
+									{ itemIndex: i },
+								);
+							}
+							if (message) {
+								if (!message.includes('<1234>')) {
+									throw new NodeOperationError(
+										this.getNode(),
+										`Message must contain <1234> placeholder for OTP code.`,
+										{ itemIndex: i },
+									);
+								}
+								if (message.length > 153) {
+									throw new NodeOperationError(
+										this.getNode(),
+										`Message too long. Maximum 153 characters allowed for OTP verification.`,
+										{ itemIndex: i },
+									);
+								}
+								body.message = message;
+							}
+
+							body.to = formatPhoneNumber(to);
+							body.sender_name = senderName;
+						}
+
+						if (usesEmail) {
+							const email = this.getNodeParameter('email', i) as string;
+							const emailSenderName = this.getNodeParameter(
+								'emailSenderNameVerification',
+								i,
+							) as string;
+							const emailSubject = this.getNodeParameter(
+								'emailSubjectVerification',
+								i,
+							) as string;
+
+							if (!validateEmail(email)) {
+								throw new NodeOperationError(
+									this.getNode(),
+									`Invalid email address "${email}".`,
+									{ itemIndex: i },
+								);
+							}
+
+							body.email = email;
+							body.email_sender_name = emailSenderName;
+							body.email_subject = emailSubject;
+						}
+
+						if (!body.message) {
+							body.message = 'Code de vérification : <1234>';
+						}
 						if (additionalFields.expiry_time) {
 							body.expiry_time = additionalFields.expiry_time;
 						}
@@ -233,8 +382,36 @@ export class NimbaSMS implements INodeType {
 						if (additionalFields.code_length) {
 							body.code_length = additionalFields.code_length;
 						}
+						if (additionalFields.language) {
+							body.language = additionalFields.language;
+						}
+						if (additionalFields.whatsapp_sender_name) {
+							body.whatsapp_sender_name = additionalFields.whatsapp_sender_name;
+						}
+						if (additionalFields.email_template_name) {
+							body.email_template_name = additionalFields.email_template_name;
+						}
 
 						const responseData = await nimbaSmsApiRequest.call(this, 'POST', 'verifications', body);
+						returnData.push({ json: responseData, pairedItem: { item: i } });
+					} else if (operation === 'verify') {
+						const verificationId = this.getNodeParameter('verificationId', i) as string;
+						const code = this.getNodeParameter('code', i) as string;
+
+						if (!verificationId || !code) {
+							throw new NodeOperationError(
+								this.getNode(),
+								'Both Verification ID and Code are required to verify a code.',
+								{ itemIndex: i },
+							);
+						}
+
+						const responseData = await nimbaSmsApiRequest.call(
+							this,
+							'PATCH',
+							`verifications/${verificationId}`,
+							{ code },
+						);
 						returnData.push({ json: responseData, pairedItem: { item: i } });
 					} else if (operation === 'getAll') {
 						const returnAll = this.getNodeParameter('returnAll', i) as boolean;
