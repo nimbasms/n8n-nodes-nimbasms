@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-nimbasms",
-	"version": "2.0.0",
+	"version": "2.0.1",
 	"description": "Nimba SMS node for n8n - Send SMS, WhatsApp and email messages, manage contacts and more",
 	"license": "MIT",
 	"homepage": "https://github.com/nimbasms/n8n-nodes-nimbasms",
