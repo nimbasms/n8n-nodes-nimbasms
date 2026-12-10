@@ -26,7 +26,13 @@ describe('SmsDescription', () => {
 			expect(fieldNames).toContain('senderName');
 			expect(fieldNames).toContain('contact');
 			expect(fieldNames).toContain('message');
+			expect(fieldNames).toContain('messageType');
+			expect(fieldNames).toContain('templateName');
+			expect(fieldNames).toContain('templateVariables');
 			expect(fieldNames).toContain('whatsappTemplateName');
+			expect(fieldNames).toContain('whatsappVariablesInput');
+			expect(fieldNames).toContain('whatsappTemplateVariablesFields');
+			expect(fieldNames).toContain('whatsappTemplateVariables');
 			expect(fieldNames).toContain('emailTo');
 			expect(fieldNames).toContain('emailSubject');
 			expect(fieldNames).toContain('channels');

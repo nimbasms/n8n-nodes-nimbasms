@@ -65,11 +65,25 @@ Before using this node, configure your Nimba SMS API credentials:
 ## 📱 Supported Operations
 
 ### Message Operations
-- **Send**: Send SMS, WhatsApp (validated template) or email messages
+- **Send**: Send SMS or email messages with a custom message or a template, and WhatsApp messages with a template
 - **Verification OTP**: Send a verification code over SMS, WhatsApp and/or email
 - **Verify Code**: Check a code received by a recipient
 - **Get Many**: Retrieve message history with filtering options
 - **Get**: Get details of a specific message
+
+> The channel is selected first. Sender names (`/sendernames?channel=<channel>`) and
+> templates (`/templates?channel=<channel>`) are then loaded for that channel.
+> For SMS and email, choose between **Custom Message** and **Template**. WhatsApp
+> always requires a template.
+
+When a template is selected, the **Template Variables** field is generated
+automatically from the template's variable list:
+- SMS/email: one field per variable name
+- WhatsApp: one field per section position (`header`, `body`, ...)
+
+Empty fields are ignored when sending, which keeps the account variable fallback
+for SMS and email. WhatsApp also keeps a **JSON** input mode for workflows built
+with the legacy `whatsappTemplateVariables` format.
 
 ### Contact Operations
 - **Create**: Add new contacts with optional group assignment
@@ -104,6 +118,28 @@ Before using this node, configure your Nimba SMS API credentials:
 }
 ```
 
+### Send an SMS with a Template
+
+```json
+{
+  "resource": "message",
+  "operation": "send",
+  "channel": "sms",
+  "senderName": "YourBrand",
+  "contact": "+224123456789",
+  "messageType": "template",
+  "templateName": "order_shipped",
+  "templateVariables": {
+    "prenom": "Awa",
+    "code": "4821"
+  }
+}
+```
+
+With a template, the `message` field isn't sent. SMS and email variables are a
+flat key/value object. A variable left empty is omitted so the API can use the
+account variable fallback.
+
 ### Send a WhatsApp Message
 
 ```json
@@ -115,12 +151,19 @@ Before using this node, configure your Nimba SMS API credentials:
   "contact": "+224123456789",
   "whatsappTemplateName": "order_confirmation",
   "whatsappTemplateVariables": {
+    "header": {
+      "1": "Awa"
+    },
     "body": {
-      "1": "John"
+      "1": "12/12",
+      "2": "5000"
     }
   }
 }
 ```
+
+WhatsApp variables are grouped by section and position. WhatsApp messages can
+only be sent with a template.
 
 ### Send an Email
 
@@ -137,6 +180,26 @@ Before using this node, configure your Nimba SMS API credentials:
   "emailReplyTo": "support@example.com"
 }
 ```
+
+### Send an Email with a Template
+
+```json
+{
+  "resource": "message",
+  "operation": "send",
+  "channel": "email",
+  "emailSenderName": "no-reply@example.com",
+  "emailTo": "client@example.com",
+  "messageType": "template",
+  "templateName": "welcome",
+  "templateVariables": {
+    "first_name": "Awa"
+  }
+}
+```
+
+With an email template, `emailSubject`, `emailMessage` and `emailHtml` aren't
+sent.
 
 ### Send a Verification Code
 

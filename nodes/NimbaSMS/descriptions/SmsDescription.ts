@@ -85,6 +85,7 @@ export const smsFields: INodeProperties[] = [
 		type: 'options',
 		typeOptions: {
 			loadOptionsMethod: 'getSenderNames',
+			loadOptionsDependsOn: ['channel'],
 		},
 		options: [],
 		displayOptions: {
@@ -96,7 +97,7 @@ export const smsFields: INodeProperties[] = [
 		},
 		default: '',
 		required: true,
-		description: 'Select the sender name from available options',
+		description: 'Select a sender name available for the selected channel',
 		noDataExpression: true,
 	},
 	{
@@ -135,59 +136,14 @@ export const smsFields: INodeProperties[] = [
 		],
 	},
 	{
-		displayName: 'Message',
-		name: 'message',
-		type: 'string',
-		typeOptions: {
-			rows: 4,
-		},
-		displayOptions: {
-			show: {
-				resource: ['message'],
-				operation: ['send'],
-				channel: ['sms', 'whatsapp'],
-			},
-		},
-		default: '',
-		description:
-			'The message content (max 665 characters for SMS, optional when a WhatsApp template is used)',
-		placeholder: 'Your message content here...',
-	},
-	{
-		displayName: 'Template Name',
-		name: 'whatsappTemplateName',
-		type: 'string',
-		displayOptions: {
-			show: {
-				resource: ['message'],
-				operation: ['send'],
-				channel: ['whatsapp'],
-			},
-		},
-		default: '',
-		required: true,
-		description: 'The name of a validated WhatsApp template',
-		placeholder: 'my_template',
-	},
-	{
-		displayName: 'Template Variables',
-		name: 'whatsappTemplateVariables',
-		type: 'json',
-		displayOptions: {
-			show: {
-				resource: ['message'],
-				operation: ['send'],
-				channel: ['whatsapp'],
-			},
-		},
-		default: {},
-		description: 'Variables used by the WhatsApp template',
-		placeholder: '{"body": {"1": "value 1", "2": "value 2"}}',
-	},
-	{
 		displayName: 'Sender Email',
 		name: 'emailSenderName',
-		type: 'string',
+		type: 'options',
+		typeOptions: {
+			loadOptionsMethod: 'getSenderNames',
+			loadOptionsDependsOn: ['channel'],
+		},
+		options: [],
 		displayOptions: {
 			show: {
 				resource: ['message'],
@@ -197,8 +153,8 @@ export const smsFields: INodeProperties[] = [
 		},
 		default: '',
 		required: true,
-		description: 'The verified email address used as the sender',
-		placeholder: 'no-reply@example.com',
+		description: 'The sender email address available for the email channel',
+		noDataExpression: true,
 	},
 	{
 		displayName: 'Recipients',
@@ -217,6 +173,202 @@ export const smsFields: INodeProperties[] = [
 		placeholder: 'client@example.com, other@example.com',
 	},
 	{
+		displayName: 'Message Type',
+		name: 'messageType',
+		type: 'options',
+		displayOptions: {
+			show: {
+				resource: ['message'],
+				operation: ['send'],
+				channel: ['sms', 'email'],
+			},
+		},
+		options: [
+			{
+				name: 'Custom Message',
+				value: 'text',
+				description: 'Compose the message content manually',
+			},
+			{
+				name: 'Template',
+				value: 'template',
+				description: 'Use one of the active templates of the account',
+			},
+		],
+		default: 'text',
+		description: 'Whether to compose the message manually or use a template',
+	},
+	{
+		displayName: 'Message',
+		name: 'message',
+		type: 'string',
+		typeOptions: {
+			rows: 4,
+		},
+		displayOptions: {
+			show: {
+				resource: ['message'],
+				operation: ['send'],
+				channel: ['sms'],
+				messageType: ['text'],
+			},
+		},
+		default: '',
+		required: true,
+		description: 'The message content (max 665 characters for SMS)',
+		placeholder: 'Your message content here...',
+	},
+	{
+		displayName: 'Template Name',
+		name: 'templateName',
+		type: 'options',
+		typeOptions: {
+			loadOptionsMethod: 'getTemplates',
+			loadOptionsDependsOn: ['channel'],
+		},
+		options: [],
+		displayOptions: {
+			show: {
+				resource: ['message'],
+				operation: ['send'],
+				channel: ['sms', 'email'],
+				messageType: ['template'],
+			},
+		},
+		default: '',
+		required: true,
+		description: 'The active template to use for the message',
+		noDataExpression: true,
+	},
+	{
+		displayName: 'Template Variables',
+		name: 'templateVariables',
+		type: 'resourceMapper',
+		displayOptions: {
+			show: {
+				resource: ['message'],
+				operation: ['send'],
+				channel: ['sms', 'email'],
+				messageType: ['template'],
+			},
+		},
+		default: {
+			mappingMode: 'defineBelow',
+			value: null,
+		},
+		description: 'Variables required by the selected template',
+		typeOptions: {
+			loadOptionsDependsOn: ['channel', 'templateName'],
+			resourceMapper: {
+				resourceMapperMethod: 'getTemplateVariables',
+				mode: 'add',
+				fieldWords: {
+					singular: 'variable',
+					plural: 'variables',
+				},
+				addAllFields: true,
+				supportAutoMap: false,
+				noFieldsError: 'This template has no variables',
+			},
+		},
+	},
+	{
+		displayName: 'Template Name',
+		name: 'whatsappTemplateName',
+		type: 'options',
+		typeOptions: {
+			loadOptionsMethod: 'getTemplates',
+			loadOptionsDependsOn: ['channel'],
+		},
+		options: [],
+		displayOptions: {
+			show: {
+				resource: ['message'],
+				operation: ['send'],
+				channel: ['whatsapp'],
+			},
+		},
+		default: '',
+		required: true,
+		description: 'The active WhatsApp template to use',
+		noDataExpression: true,
+	},
+	{
+		displayName: 'Variables Input',
+		name: 'whatsappVariablesInput',
+		type: 'options',
+		displayOptions: {
+			show: {
+				resource: ['message'],
+				operation: ['send'],
+				channel: ['whatsapp'],
+			},
+		},
+		options: [
+			{
+				name: 'Fields',
+				value: 'fields',
+				description: 'Use generated fields for each template variable',
+			},
+			{
+				name: 'JSON',
+				value: 'json',
+				description: 'Provide the raw JSON object (legacy format)',
+			},
+		],
+		default: 'fields',
+		description: 'How to provide the WhatsApp template variables',
+	},
+	{
+		displayName: 'Template Variables',
+		name: 'whatsappTemplateVariablesFields',
+		type: 'resourceMapper',
+		displayOptions: {
+			show: {
+				resource: ['message'],
+				operation: ['send'],
+				channel: ['whatsapp'],
+				whatsappVariablesInput: ['fields'],
+			},
+		},
+		default: {
+			mappingMode: 'defineBelow',
+			value: null,
+		},
+		description: 'Variables required by the selected WhatsApp template',
+		typeOptions: {
+			loadOptionsDependsOn: ['channel', 'whatsappTemplateName'],
+			resourceMapper: {
+				resourceMapperMethod: 'getTemplateVariables',
+				mode: 'add',
+				fieldWords: {
+					singular: 'variable',
+					plural: 'variables',
+				},
+				addAllFields: true,
+				supportAutoMap: false,
+				noFieldsError: 'This template has no variables',
+			},
+		},
+	},
+	{
+		displayName: 'Template Variables (JSON)',
+		name: 'whatsappTemplateVariables',
+		type: 'json',
+		displayOptions: {
+			show: {
+				resource: ['message'],
+				operation: ['send'],
+				channel: ['whatsapp'],
+				whatsappVariablesInput: ['json'],
+			},
+		},
+		default: {},
+		description:
+			'Legacy JSON object by section and position. Example: {"header": {"1": "Awa"}, "body": {"1": "12/12", "2": "5000"}}',
+		placeholder: '{"header": {"1": "Awa"}, "body": {"1": "12/12", "2": "5000"}}',
+	},
+	{
 		displayName: 'Subject',
 		name: 'emailSubject',
 		type: 'string',
@@ -225,6 +377,7 @@ export const smsFields: INodeProperties[] = [
 				resource: ['message'],
 				operation: ['send'],
 				channel: ['email'],
+				messageType: ['text'],
 			},
 		},
 		default: '',
@@ -243,6 +396,7 @@ export const smsFields: INodeProperties[] = [
 				resource: ['message'],
 				operation: ['send'],
 				channel: ['email'],
+				messageType: ['text'],
 			},
 		},
 		default: '',
@@ -260,6 +414,7 @@ export const smsFields: INodeProperties[] = [
 				resource: ['message'],
 				operation: ['send'],
 				channel: ['email'],
+				messageType: ['text'],
 			},
 		},
 		default: '',
