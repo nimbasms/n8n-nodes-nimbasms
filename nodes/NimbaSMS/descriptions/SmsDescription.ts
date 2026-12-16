@@ -435,21 +435,6 @@ export const smsFields: INodeProperties[] = [
 		description: 'Comma-separated list of reply-to email addresses',
 		placeholder: 'support@example.com',
 	},
-	{
-		displayName: 'Attachments',
-		name: 'emailAttachments',
-		type: 'json',
-		displayOptions: {
-			show: {
-				resource: ['message'],
-				operation: ['send'],
-				channel: ['email'],
-			},
-		},
-		default: [],
-		description: 'Email attachments with a filename and base64 encoded content',
-		placeholder: '[{"filename": "invoice.pdf", "content": "<base64>"}]',
-	},
 
 	/* -------------------------------------------------------------------------- */
 	/*                          message:verification                              */

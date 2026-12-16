@@ -400,11 +400,6 @@ export class NimbaSMS implements INodeType {
 							const messageType =
 								(this.getNodeParameter('messageType', i, 'text') as string) || 'text';
 							const emailReplyTo = this.getNodeParameter('emailReplyTo', i, '') as string;
-							const emailAttachments = this.getNodeParameter(
-								'emailAttachments',
-								i,
-								[],
-							) as IDataObject[];
 
 							const recipients = emailTo
 								.split(',')
@@ -481,9 +476,6 @@ export class NimbaSMS implements INodeType {
 
 							if (replyTo.length > 0) {
 								body.reply_to = replyTo;
-							}
-							if (Array.isArray(emailAttachments) && emailAttachments.length > 0) {
-								body.attachments = emailAttachments;
 							}
 						} else {
 							const senderName = this.getNodeParameter('senderName', i) as string;

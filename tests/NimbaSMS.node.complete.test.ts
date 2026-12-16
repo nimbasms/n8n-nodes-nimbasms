@@ -367,7 +367,6 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 					.mockReturnValueOnce('client@example.com') // emailTo
 					.mockReturnValueOnce('text') // messageType
 					.mockReturnValueOnce('support@example.com') // emailReplyTo
-					.mockReturnValueOnce([]) // emailAttachments
 					.mockReturnValueOnce('Invoice') // emailSubject
 					.mockReturnValueOnce('Hello') // emailMessage
 					.mockReturnValueOnce('<p>Hi</p>'); // emailHtml
@@ -399,8 +398,7 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 					.mockReturnValueOnce('no-reply@example.com') // emailSenderName
 					.mockReturnValueOnce('invalid-email') // emailTo
 					.mockReturnValueOnce('text') // messageType
-					.mockReturnValueOnce('') // emailReplyTo
-					.mockReturnValueOnce([]); // emailAttachments
+					.mockReturnValueOnce(''); // emailReplyTo
 
 				mockedGenericFunctions.validateEmail.mockReturnValue(false);
 
@@ -458,7 +456,6 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 					emailTo: 'client@example.com',
 					messageType: 'template',
 					emailReplyTo: '',
-					emailAttachments: [],
 					templateName: 'welcome',
 					templateVariables: {
 						mappingMode: 'defineBelow',
