@@ -57,6 +57,7 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 					.mockReturnValueOnce('sms') // channel
 					.mockReturnValueOnce('TestSender') // senderName
 					.mockReturnValueOnce(mockContactsData) // contact
+					.mockReturnValueOnce('text') // messageType
 					.mockReturnValueOnce('Test message'); // message
 
 				const mockResponse = { id: 'sms-123', status: 'sent' };
@@ -137,6 +138,7 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 					.mockReturnValueOnce('sms') // channel
 					.mockReturnValueOnce('TestSender') // senderName
 					.mockReturnValueOnce(mockContactsData) // contact
+					.mockReturnValueOnce('text') // messageType
 					.mockReturnValueOnce('Very long message'); // message
 
 				mockedGenericFunctions.validateMessage.mockReturnValue(false);
@@ -308,9 +310,13 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 					.mockReturnValueOnce('whatsapp') // channel
 					.mockReturnValueOnce('TestSender') // senderName
 					.mockReturnValueOnce(mockContactsData) // contact
-					.mockReturnValueOnce('') // message
 					.mockReturnValueOnce('welcome') // whatsappTemplateName
-					.mockReturnValueOnce({ body: { '1': 'John' } }); // whatsappTemplateVariables
+					.mockReturnValueOnce({
+						mappingMode: 'defineBelow',
+						value: { 'body.1': 'John' },
+						schema: [],
+					}) // whatsappTemplateVariablesFields
+					.mockReturnValueOnce({}); // whatsappTemplateVariables (legacy)
 
 				mockedGenericFunctions.validatePhoneNumber.mockReturnValue(true);
 				mockedGenericFunctions.formatPhoneNumber.mockReturnValue('623000000');
@@ -339,9 +345,9 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 					.mockReturnValueOnce('whatsapp') // channel
 					.mockReturnValueOnce('TestSender') // senderName
 					.mockReturnValueOnce(mockContactsData) // contact
-					.mockReturnValueOnce('') // message
 					.mockReturnValueOnce('') // whatsappTemplateName
-					.mockReturnValueOnce({}); // whatsappTemplateVariables
+					.mockReturnValueOnce({}) // whatsappTemplateVariablesFields
+					.mockReturnValueOnce({}); // whatsappTemplateVariables (legacy)
 
 				mockedGenericFunctions.validatePhoneNumber.mockReturnValue(true);
 
@@ -359,11 +365,11 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 					.mockReturnValueOnce('email') // channel
 					.mockReturnValueOnce('no-reply@example.com') // emailSenderName
 					.mockReturnValueOnce('client@example.com') // emailTo
+					.mockReturnValueOnce('text') // messageType
+					.mockReturnValueOnce('support@example.com') // emailReplyTo
 					.mockReturnValueOnce('Invoice') // emailSubject
 					.mockReturnValueOnce('Hello') // emailMessage
-					.mockReturnValueOnce('<p>Hi</p>') // emailHtml
-					.mockReturnValueOnce('support@example.com') // emailReplyTo
-					.mockReturnValueOnce([]); // emailAttachments
+					.mockReturnValueOnce('<p>Hi</p>'); // emailHtml
 
 				mockedGenericFunctions.validateEmail.mockReturnValue(true);
 
@@ -391,16 +397,223 @@ describe('NimbaSMS Node - Couverture Complète', () => {
 					.mockReturnValueOnce('email') // channel
 					.mockReturnValueOnce('no-reply@example.com') // emailSenderName
 					.mockReturnValueOnce('invalid-email') // emailTo
-					.mockReturnValueOnce('Invoice') // emailSubject
-					.mockReturnValueOnce('Hello') // emailMessage
-					.mockReturnValueOnce('') // emailHtml
-					.mockReturnValueOnce('') // emailReplyTo
-					.mockReturnValueOnce([]); // emailAttachments
+					.mockReturnValueOnce('text') // messageType
+					.mockReturnValueOnce(''); // emailReplyTo
 
 				mockedGenericFunctions.validateEmail.mockReturnValue(false);
 
 				await expect(nimbaSmsNode.execute.call(mockExecuteFunctions)).rejects.toThrow(
 					NodeOperationError,
+				);
+			});
+		});
+
+		describe('template composition', () => {
+			const mockParameters = (params: Record<string, unknown>) => {
+				(mockExecuteFunctions.getNodeParameter as jest.Mock).mockImplementation(
+					(name: string, _itemIndex?: number, fallback?: unknown) =>
+						name in params ? params[name] : fallback,
+				);
+			};
+
+			it('devrait envoyer un SMS via template sans champ message', async () => {
+				mockParameters({
+					resource: 'message',
+					operation: 'send',
+					channel: 'sms',
+					senderName: 'TestSender',
+					contact: { contact: [{ phoneNumber: '623000000' }] },
+					messageType: 'template',
+					templateName: 'order_shipped',
+					templateVariables: {
+						mappingMode: 'defineBelow',
+						value: { prenom: 'Awa', code: '4821' },
+						schema: [],
+					},
+				});
+
+				await nimbaSmsNode.execute.call(mockExecuteFunctions);
+
+				expect(mockedGenericFunctions.nimbaSmsApiRequest).toHaveBeenCalledWith(
+					'POST',
+					'messages',
+					{
+						to: ['623000000'],
+						sender_name: 'TestSender',
+						template_name: 'order_shipped',
+						template_variables: { prenom: 'Awa', code: '4821' },
+					},
+				);
+			});
+
+			it('devrait envoyer un email via template sans subject, message ni html', async () => {
+				mockedGenericFunctions.validateEmail.mockReturnValue(true);
+				mockParameters({
+					resource: 'message',
+					operation: 'send',
+					channel: 'email',
+					emailSenderName: 'no-reply@example.com',
+					emailTo: 'client@example.com',
+					messageType: 'template',
+					emailReplyTo: '',
+					templateName: 'welcome',
+					templateVariables: {
+						mappingMode: 'defineBelow',
+						value: { first_name: 'Awa' },
+						schema: [],
+					},
+				});
+
+				await nimbaSmsNode.execute.call(mockExecuteFunctions);
+
+				expect(mockedGenericFunctions.nimbaSmsApiRequest).toHaveBeenCalledWith(
+					'POST',
+					'messages',
+					{
+						to: ['client@example.com'],
+						sender_name: 'no-reply@example.com',
+						channel: 'email',
+						template_name: 'welcome',
+						template_variables: { first_name: 'Awa' },
+					},
+				);
+			});
+
+			it('devrait ignorer les variables vides pour laisser le fallback du compte', async () => {
+				mockParameters({
+					resource: 'message',
+					operation: 'send',
+					channel: 'sms',
+					senderName: 'TestSender',
+					contact: { contact: [{ phoneNumber: '623000000' }] },
+					messageType: 'template',
+					templateName: 'order_shipped',
+					templateVariables: {
+						mappingMode: 'defineBelow',
+						value: { prenom: 'Awa', code: '' },
+						schema: [],
+					},
+				});
+
+				await nimbaSmsNode.execute.call(mockExecuteFunctions);
+
+				expect(mockedGenericFunctions.nimbaSmsApiRequest).toHaveBeenCalledWith(
+					'POST',
+					'messages',
+					{
+						to: ['623000000'],
+						sender_name: 'TestSender',
+						template_name: 'order_shipped',
+						template_variables: { prenom: 'Awa' },
+					},
+				);
+			});
+
+			it('devrait accepter le JSON legacy des variables WhatsApp', async () => {
+				mockParameters({
+					resource: 'message',
+					operation: 'send',
+					channel: 'whatsapp',
+					senderName: 'TestSender',
+					contact: { contact: [{ phoneNumber: '623000000' }] },
+					whatsappTemplateName: 'welcome',
+					whatsappTemplateVariables: { body: { '1': 'John' } },
+				});
+
+				await nimbaSmsNode.execute.call(mockExecuteFunctions);
+
+				expect(mockedGenericFunctions.nimbaSmsApiRequest).toHaveBeenCalledWith(
+					'POST',
+					'messages',
+					{
+						to: ['623000000'],
+						sender_name: 'TestSender',
+						channel: 'whatsapp',
+						template_name: 'welcome',
+						template_variables: { body: { '1': 'John' } },
+					},
+				);
+			});
+
+			it('devrait accepter un objet plat legacy pour un template SMS', async () => {
+				mockParameters({
+					resource: 'message',
+					operation: 'send',
+					channel: 'sms',
+					senderName: 'TestSender',
+					contact: { contact: [{ phoneNumber: '623000000' }] },
+					messageType: 'template',
+					templateName: 'order_shipped',
+					templateVariables: { prenom: 'Awa' },
+				});
+
+				await nimbaSmsNode.execute.call(mockExecuteFunctions);
+
+				expect(mockedGenericFunctions.nimbaSmsApiRequest).toHaveBeenCalledWith(
+					'POST',
+					'messages',
+					{
+						to: ['623000000'],
+						sender_name: 'TestSender',
+						template_name: 'order_shipped',
+						template_variables: { prenom: 'Awa' },
+					},
+				);
+			});
+
+			it('devrait omettre les variables quand le mapping est vide', async () => {
+				mockParameters({
+					resource: 'message',
+					operation: 'send',
+					channel: 'sms',
+					senderName: 'TestSender',
+					contact: { contact: [{ phoneNumber: '623000000' }] },
+					messageType: 'template',
+					templateName: 'order_shipped',
+					templateVariables: { mappingMode: 'defineBelow', value: null, schema: [] },
+				});
+
+				await nimbaSmsNode.execute.call(mockExecuteFunctions);
+
+				expect(mockedGenericFunctions.nimbaSmsApiRequest).toHaveBeenCalledWith(
+					'POST',
+					'messages',
+					{
+						to: ['623000000'],
+						sender_name: 'TestSender',
+						template_name: 'order_shipped',
+					},
+				);
+			});
+
+			it('devrait convertir les champs WhatsApp par section et conserver les clés plates', async () => {
+				mockParameters({
+					resource: 'message',
+					operation: 'send',
+					channel: 'whatsapp',
+					senderName: 'TestSender',
+					contact: { contact: [{ phoneNumber: '623000000' }] },
+					whatsappTemplateName: 'welcome',
+					whatsappTemplateVariablesFields: {
+						mappingMode: 'defineBelow',
+						value: { 'body.1': 'John', note: 'vip' },
+						schema: [],
+					},
+					whatsappTemplateVariables: {},
+				});
+
+				await nimbaSmsNode.execute.call(mockExecuteFunctions);
+
+				expect(mockedGenericFunctions.nimbaSmsApiRequest).toHaveBeenCalledWith(
+					'POST',
+					'messages',
+					{
+						to: ['623000000'],
+						sender_name: 'TestSender',
+						channel: 'whatsapp',
+						template_name: 'welcome',
+						template_variables: { body: { '1': 'John' }, note: 'vip' },
+					},
 				);
 			});
 		});
