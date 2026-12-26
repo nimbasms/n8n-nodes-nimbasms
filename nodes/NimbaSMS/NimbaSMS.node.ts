@@ -22,6 +22,7 @@ import {
 	formatPhoneNumber,
 	validateMessage,
 } from './GenericFunctions';
+import { pathSegment } from './pathSegment';
 
 
 import { contactOperations, contactFields } from './descriptions/ContactDescription';
@@ -714,7 +715,7 @@ export class NimbaSMS implements INodeType {
 						const responseData = await nimbaSmsApiRequest.call(
 							this,
 							'PATCH',
-							`verifications/${verificationId}`,
+							`verifications/${pathSegment(verificationId)}`,
 							{ code },
 						);
 						returnData.push({ json: responseData, pairedItem: { item: i } });
@@ -757,7 +758,7 @@ export class NimbaSMS implements INodeType {
 						}
 					} else if (operation === 'get') {
 						const smsId = this.getNodeParameter('smsId', i) as string;
-						const responseData = await nimbaSmsApiRequest.call(this, 'GET', `messages/${smsId}`);
+						const responseData = await nimbaSmsApiRequest.call(this, 'GET', `messages/${pathSegment(smsId)}`);
 						returnData.push({ json: responseData, pairedItem: { item: i } });
 					}
 				} else if (resource === 'contact') {
